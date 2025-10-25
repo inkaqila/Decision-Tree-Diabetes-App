@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Prediksi Risiko Diabetes — Decision Tree</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    // Toggle untuk menampilkan/menyembunyikan evaluasi
+    function toggleEval() {
+      const el = document.getElementById('eval-section');
+      if (!el) return;
+      if (el.style.display === 'none' || el.style.display === '') {
+        el.style.display = 'grid';
+        document.getElementById('toggle-btn').innerText = 'Sembunyikan Detail Evaluasi';
+      } else {
+        el.style.display = 'none';
+        document.getElementById('toggle-btn').innerText = 'Lihat Detail Evaluasi';
+      }
+      window.scrollTo({ top: document.getElementById('eval-anchor').offsetTop - 20, behavior: 'smooth' });
+    }
+  </script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1>🩺 Prediksi Risiko Diabetes</h1>
+      <p class="lead">Masukkan data kesehatanmu dan dapatkan hasil prediksi dari model berbasis Decision Tree..</p>
+    </header>
+
+    <main class="main">
+      <section class="controls">
+        <div class="autofill">
+          <form method="POST" id="autofill-form">
+            <label for="example_select">Isi otomatis contoh data:</label>
+            <select name="example_select" id="example_select">
+              <option value="">-- Pilih contoh --</option>
+              {% for k in examples %}
+                <option value="{{k}}" {% if selected_example==k %}selected{% endif %}>{{k}}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn small">Isi Data</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <form method="POST" class="predict-form">
+          <div class="grid-form">
+            {% for f in features %}
+            <div class="field">
+              <label>{{ f }}</label>
+              <input type="text" name="{{ f }}" value="{{ autofill_data[f] if autofill_data and f in autofill_data else '' }}" placeholder="Masukkan nilai {{ f }}">
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" name="predict_btn" class="btn primary large">🔍 Prediksi Sekarang</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULT -->
+      {% if prediction_text %}
+      <section class="result-section">
+        <div class="result-card">
+          <div class="result-left">
+            <div class="result-icon">💡</div>
+          </div>
+          <div class="result-body">
+            <h2>Hasil Prediksi</h2>
+            <p class="result-main">{{ prediction_text }}</p>
+            <p class="result-sub">Perkiraan kemungkinan (probabilitas): <strong>{{ probability }}%</strong></p>
+            <p class="advice"><strong>Saran singkat:</strong> {{ advice }}</p>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if error %}
+      <section class="error">
+        <p>{{ error }}</p>
+      </section>
+      {% endif %}
+
+      <section class="eval-toggle">
+        <div id="eval-anchor"></div>
+        <button id="toggle-btn" class="btn outline" onclick="toggleEval()">Lihat Detail Evaluasi</button>
+      </section>
+
+      <section id="eval-section" class="eval-section" style="display:none;">
+        <h2 class="eval-title">📊 Visualisasi Evaluasi Model</h2>
+        <div class="cards">
+          {% for title, path in eval_images.items() %}
+          <div class="card">
+            <h3>{{ title }}</h3>
+            <img src="{{ url_for('static', filename=path) }}" alt="{{ title }}">
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Tips: nilai input berupa angka (0/1 untuk fitur biner). Untuk kolom Age, masukkan angka usia; BMI masukkan nilai BMI.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
